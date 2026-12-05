@@ -1,3 +1,6 @@
+# Konfigurasi lokal (salin dari env.example.json)
+env.json
+
 # Miscellaneous
 *.class
 *.log
