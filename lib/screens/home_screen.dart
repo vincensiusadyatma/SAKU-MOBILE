@@ -8,6 +8,8 @@ import '../services/auth_service.dart';
 import '../services/dashboard_repository.dart';
 import '../theme.dart';
 import 'login_screen.dart';
+import 'transaction_form_screen.dart';
+import 'transactions_screen.dart';
 
 const _warn = Color(0xFFB7791F);
 
@@ -46,16 +48,25 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _logout() {
-    unawaited(AuthService.signOut());
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-      (_) => false,
-    );
+    if (mounted) returnToLogin(context);
+  }
+
+  /// Buka layar, lalu muat ulang ringkasan karena transaksi mungkin berubah di sana.
+  Future<void> _openScreen(Widget screen) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted) _load();
   }
 
   void _comingSoon(String name) {
     if (name == 'Keluar') return _logout();
+    if (name == 'Transaksi') {
+      unawaited(_openScreen(const TransactionsScreen()));
+      return;
+    }
+    if (name == 'Transaksi baru') {
+      unawaited(_openScreen(const TransactionFormScreen()));
+      return;
+    }
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text('$name belum dibuat')));

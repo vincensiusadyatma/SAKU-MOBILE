@@ -60,6 +60,10 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 
 
 String shortDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 
+/// YYYY-MM-DD, format tanggal yang dipakai API web.
+String isoDate(DateTime d) =>
+    '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
 const _monthsLong = [
   'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
   'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',

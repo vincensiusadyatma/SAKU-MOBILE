@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -9,6 +11,15 @@ import 'home_screen.dart';
 const _welcomeBg = Color(0xFF00805F);
 const _welcomeFooter = Color(0xFFD3EFE4);
 const _errorBg = Color(0xFFFEF2F2);
+
+/// Keluar: cabut token, lalu kosongkan tumpukan layar dan tampilkan login. Juga dipakai saat sesi berakhir.
+void returnToLogin(BuildContext context) {
+  unawaited(AuthService.signOut());
+  Navigator.of(context).pushAndRemoveUntil(
+    MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+    (_) => false,
+  );
+}
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
