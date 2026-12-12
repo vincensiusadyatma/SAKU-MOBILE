@@ -44,6 +44,11 @@ class LoginResult {
   bool get ok => session != null;
 }
 
+/// Satu client dipakai ulang agar koneksi (dan TLS handshake) tidak dibuat tiap request.
+final apiHttp = http.Client();
+
+const apiTimeout = Duration(seconds: 20);
+
 class AuthService {
   // Sesi aktif. Dikirim sebagai Bearer token ke API web.
   static AuthSession? current;
@@ -54,21 +59,25 @@ class AuthService {
     current = null;
     if (session == null) return;
     try {
-      await http.post(
-        Uri.parse('$apiBaseUrl/api/mobile/logout'),
-        headers: {'Authorization': 'Bearer ${session.accessToken}'},
-      );
+      await apiHttp
+          .post(
+            Uri.parse('$apiBaseUrl/api/mobile/logout'),
+            headers: {'Authorization': 'Bearer ${session.accessToken}'},
+          )
+          .timeout(apiTimeout);
     } catch (_) {}
   }
 
   Uri _uri(String path) => Uri.parse('$apiBaseUrl$path');
 
   Future<LoginResult> login({required String username, required String password}) async {
-    final res = await http.post(
-      _uri('/api/mobile/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({'username': username, 'password': password}),
-    );
+    final res = await apiHttp
+        .post(
+          _uri('/api/mobile/login'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'username': username, 'password': password}),
+        )
+        .timeout(apiTimeout);
     final body = jsonDecode(res.body) as Map<String, dynamic>;
 
     if (res.statusCode == 200) {

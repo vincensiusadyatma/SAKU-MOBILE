@@ -493,7 +493,7 @@ class _BudgetCard extends StatelessWidget {
                     ),
                     child: Text(
                       status,
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: tone),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: tone),
                     ),
                   ),
                 ],

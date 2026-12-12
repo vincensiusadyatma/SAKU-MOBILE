@@ -29,7 +29,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  bool _hideBalance = false;
+  bool _hideBalance = true;
   DashboardData? _data;
   String? _error;
 
@@ -63,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) _load();
   }
 
-  void _comingSoon(String name) {
+  void _open(String name) {
     if (name == 'Keluar') return _logout();
     final screen = switch (name) {
       'Transaksi' => const TransactionsScreen(),
@@ -91,11 +91,11 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: kGold,
         foregroundColor: kText,
-        onPressed: () => _comingSoon('Transaksi baru'),
+        onPressed: () => _open('Transaksi baru'),
         child: const Icon(Icons.add),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      bottomNavigationBar: _BottomBar(onTap: _comingSoon),
+      bottomNavigationBar: _BottomBar(onTap: _open),
       body: _buildBody(),
     );
   }
@@ -147,7 +147,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _TopBar(onAction: _comingSoon),
+                _TopBar(onAction: _open),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
                   child: Text(
@@ -167,12 +167,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   expense: data.expense,
                   hidden: _hideBalance,
                   onToggle: () => setState(() => _hideBalance = !_hideBalance),
-                  onAction: _comingSoon,
+                  onAction: _open,
                 ),
                 const SizedBox(height: 12),
-                _Banner(message: data.insights.first, onTap: () => _comingSoon('Laporan')),
+                _Banner(message: data.insights.first, onTap: () => _open('Laporan')),
                 const SizedBox(height: 16),
-                _MenuGrid(onTap: _comingSoon),
+                _MenuGrid(onTap: _open),
                 _Section(
                   title: 'Pengeluaran per kategori',
                   subtitle: data.periodLabel,
@@ -186,10 +186,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 _Section(
                   title: 'Rekening',
-                  subtitle: rupiah(data.totalBalance),
+                  subtitle: _hideBalance ? 'Rp ••••••••' : rupiah(data.totalBalance),
                   child: data.accounts.isEmpty
                       ? const _Empty('Belum ada rekening.')
-                      : Column(children: [for (final a in data.accounts) _AccountTile(account: a)]),
+                      : Column(children: [for (final a in data.accounts) _AccountTile(account: a, hidden: _hideBalance)]),
                 ),
                 _Section(
                   title: 'Catatan',
@@ -408,7 +408,7 @@ class _SummaryTile extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: const TextStyle(fontSize: 11, color: kMuted)),
+            Text(label, style: const TextStyle(fontSize: 12, color: kMuted)),
             const SizedBox(height: 4),
             Text(
               value,
@@ -505,7 +505,7 @@ class _MenuGrid extends StatelessWidget {
                   Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11, color: kText),
+                    style: const TextStyle(fontSize: 12, color: kText),
                   ),
                 ],
               ),
@@ -600,9 +600,10 @@ class _CategoryRow extends StatelessWidget {
 }
 
 class _AccountTile extends StatelessWidget {
-  const _AccountTile({required this.account});
+  const _AccountTile({required this.account, required this.hidden});
 
   final Account account;
+  final bool hidden;
 
   @override
   Widget build(BuildContext context) {
@@ -620,7 +621,7 @@ class _AccountTile extends StatelessWidget {
             ),
           ),
           Text(
-            rupiah(account.balance),
+            hidden ? 'Rp ••••••••' : rupiah(account.balance),
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -787,7 +788,7 @@ class _NavItem extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 12,
                 color: color,
                 fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),

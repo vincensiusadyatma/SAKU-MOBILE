@@ -22,7 +22,7 @@ Future<Map<String, dynamic>> apiRequest(
     request.headers['Content-Type'] = 'application/json';
     request.body = jsonEncode(body);
   }
-  final res = await http.Response.fromStream(await request.send());
+  final res = await (() async => http.Response.fromStream(await apiHttp.send(request)))().timeout(apiTimeout);
 
   Map<String, dynamic> json = {};
   try {

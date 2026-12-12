@@ -249,7 +249,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: const TextStyle(fontSize: 11, color: Color(0xFFD5F3E6))),
+                  Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFFD5F3E6))),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
@@ -515,7 +515,7 @@ class _TransactionRow extends StatelessWidget {
                                 color: const Color(0xFFF1F5F9),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: Text('#$tag', style: const TextStyle(fontSize: 11, color: kMuted)),
+                              child: Text('#$tag', style: const TextStyle(fontSize: 12, color: kMuted)),
                             ),
                         ],
                       ),
