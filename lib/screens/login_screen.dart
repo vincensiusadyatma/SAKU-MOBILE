@@ -190,6 +190,8 @@ class _LoginScreenState extends State<LoginScreen> {
             TextField(
               controller: _password,
               obscureText: !_showPassword,
+              autocorrect: false,
+              enableSuggestions: false,
               inputFormatters: [LengthLimitingTextInputFormatter(128)],
               onSubmitted: (_) => _loading ? null : _submit(),
               decoration: _inputDecoration('Masukkan password').copyWith(

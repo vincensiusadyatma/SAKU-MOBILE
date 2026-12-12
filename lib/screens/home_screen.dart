@@ -7,7 +7,13 @@ import '../models/finance.dart';
 import '../services/auth_service.dart';
 import '../services/dashboard_repository.dart';
 import '../theme.dart';
+import 'accounts_screen.dart';
+import 'bills_screen.dart';
+import 'budget_screen.dart';
+import 'categories_screen.dart';
 import 'login_screen.dart';
+import 'recurring_screen.dart';
+import 'settings_screen.dart';
 import 'transaction_form_screen.dart';
 import 'transactions_screen.dart';
 
@@ -59,12 +65,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _comingSoon(String name) {
     if (name == 'Keluar') return _logout();
-    if (name == 'Transaksi') {
-      unawaited(_openScreen(const TransactionsScreen()));
-      return;
-    }
-    if (name == 'Transaksi baru') {
-      unawaited(_openScreen(const TransactionFormScreen()));
+    final screen = switch (name) {
+      'Transaksi' => const TransactionsScreen(),
+      'Transaksi baru' => const TransactionFormScreen(),
+      'Tagihan' => const BillsScreen(),
+      'Budget' => const BudgetScreen(),
+      'Kategori' => const CategoriesScreen(),
+      'Rekening' => const AccountsScreen(),
+      'Rutin' => const RecurringScreen(),
+      'Pengaturan' => const SettingsScreen(),
+      _ => null,
+    };
+    if (screen != null) {
+      unawaited(_openScreen(screen));
       return;
     }
     ScaffoldMessenger.of(context)

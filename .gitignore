@@ -2,6 +2,9 @@
 env.json
 env.local.json
 
+# Hasil generate graphify, bisa dibuat ulang dengan /graphify
+graphify-out/
+
 # Miscellaneous
 *.class
 *.log
