@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/finance.dart';
 import '../models/planning.dart';
-import '../services/auth_service.dart';
 import '../services/planning_api.dart';
 import '../theme.dart';
 import '../widgets/saku_ui.dart';
-import 'login_screen.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -15,28 +13,9 @@ class CategoriesScreen extends StatefulWidget {
   State<CategoriesScreen> createState() => _CategoriesScreenState();
 }
 
-class _CategoriesScreenState extends State<CategoriesScreen> {
-  List<CategoryItem>? _data;
-  Object? _error;
-
+class _CategoriesScreenState extends State<CategoriesScreen> with SakuLoader<CategoriesScreen, List<CategoryItem>> {
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() => _error = null);
-    try {
-      final data = await fetchCategories();
-      if (!mounted) return;
-      setState(() => _data = data);
-    } on UnauthorizedException {
-      if (mounted) returnToLogin(context);
-    } catch (e) {
-      if (mounted) setState(() => _error = e);
-    }
-  }
+  Future<List<CategoryItem>> fetch() => fetchCategories();
 
   /// Tambah kategori baru (existing == null) atau ganti nama. Jenis kategori tetap setelah dibuat.
   void _formSheet([CategoryItem? existing]) {
@@ -88,7 +67,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                       : renameCategory(existing.id, name.text.trim()),
                   success: 'Kategori disimpan.',
                 );
-                if (ok) _load();
+                if (ok) reload();
               },
             ),
             if (existing != null) ...[
@@ -108,7 +87,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                   if (!yes || !mounted) return;
                   nav.pop();
                   final ok = await sakuRun(this.context, () => deleteCategory(existing.id), success: 'Kategori dihapus.');
-                  if (ok) _load();
+                  if (ok) reload();
                 },
               ),
             ],
@@ -120,7 +99,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final data = _data;
+    final data = loaded;
     return Scaffold(
       backgroundColor: kBg,
       floatingActionButton: data == null
@@ -146,13 +125,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   Widget _content(List<CategoryItem>? data) {
     if (data == null) {
-      if (_error != null) return sakuError(_error!, _load);
+      if (loadError != null) return sakuError(loadError!, reload);
       return const Center(child: CircularProgressIndicator());
     }
     if (data.isEmpty) return const SakuEmpty('Belum ada kategori.', icon: Icons.category_outlined);
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: reload,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),

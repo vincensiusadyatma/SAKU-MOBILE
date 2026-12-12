@@ -25,7 +25,7 @@ class SettingsScreen extends StatelessWidget {
             subtitle: 'Rekening, kategori, dan akun',
             child: Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: const Color(0x26FFFFFF), borderRadius: BorderRadius.circular(18)),
+              decoration: BoxDecoration(color: kGlass, borderRadius: BorderRadius.circular(18)),
               child: Row(
                 children: [
                   CircleAvatar(
@@ -41,7 +41,7 @@ class SettingsScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Masuk sebagai', style: TextStyle(fontSize: 12, color: Color(0xFFD5F3E6))),
+                        const Text('Masuk sebagai', style: TextStyle(fontSize: 12, color: kOnHero)),
                         Text(
                           username,
                           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),

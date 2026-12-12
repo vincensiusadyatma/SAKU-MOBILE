@@ -17,28 +17,9 @@ class RecurringScreen extends StatefulWidget {
   State<RecurringScreen> createState() => _RecurringScreenState();
 }
 
-class _RecurringScreenState extends State<RecurringScreen> {
-  List<RecurringItem>? _data;
-  Object? _error;
-
+class _RecurringScreenState extends State<RecurringScreen> with SakuLoader<RecurringScreen, List<RecurringItem>> {
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() => _error = null);
-    try {
-      final data = await fetchRecurring();
-      if (!mounted) return;
-      setState(() => _data = data);
-    } on UnauthorizedException {
-      if (mounted) returnToLogin(context);
-    } catch (e) {
-      if (mounted) setState(() => _error = e);
-    }
-  }
+  Future<List<RecurringItem>> fetch() => fetchRecurring();
 
   /// Form transaksi berulang. Rekening dan kategori diambil dari server; bila gagal, sheet tidak dibuka.
   Future<void> _formSheet([RecurringItem? existing]) async {
@@ -140,7 +121,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                   ),
                   success: 'Transaksi berulang disimpan.',
                 );
-                if (ok) _load();
+                if (ok) reload();
               },
             ),
             if (existing != null) ...[
@@ -161,7 +142,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                   if (!yes || !mounted) return;
                   nav.pop();
                   final ok = await sakuRun(this.context, () => deleteRecurring(existing.id), success: 'Dihapus.');
-                  if (ok) _load();
+                  if (ok) reload();
                 },
               ),
             ],
@@ -173,7 +154,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final data = _data;
+    final data = loaded;
     return Scaffold(
       backgroundColor: kBg,
       floatingActionButton: data == null
@@ -194,7 +175,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                 ? null
                 : Text(
                     '${data.length} transaksi berulang',
-                    style: const TextStyle(fontSize: 13, color: Color(0xFFD5F3E6)),
+                    style: const TextStyle(fontSize: 13, color: kOnHero),
                   ),
           ),
           Expanded(child: _content(data)),
@@ -205,7 +186,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
 
   Widget _content(List<RecurringItem>? data) {
     if (data == null) {
-      if (_error != null) return sakuError(_error!, _load);
+      if (loadError != null) return sakuError(loadError!, reload);
       return const Center(child: CircularProgressIndicator());
     }
     if (data.isEmpty) {
@@ -213,7 +194,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
     }
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: reload,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -231,7 +212,7 @@ class _RecurringScreenState extends State<RecurringScreen> {
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
-                            color: r.kind == TxKind.income ? kMint : const Color(0xFFFFF5F4),
+                            color: r.kind == TxKind.income ? kMint : kExpenseBg,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(

@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/finance.dart';
 import '../models/planning.dart';
-import '../services/auth_service.dart';
 import '../services/planning_api.dart';
 import '../theme.dart';
 import '../widgets/saku_ui.dart';
-import 'login_screen.dart';
 
 class AccountsScreen extends StatefulWidget {
   const AccountsScreen({super.key});
@@ -15,28 +13,9 @@ class AccountsScreen extends StatefulWidget {
   State<AccountsScreen> createState() => _AccountsScreenState();
 }
 
-class _AccountsScreenState extends State<AccountsScreen> {
-  List<AccountItem>? _data;
-  Object? _error;
-
+class _AccountsScreenState extends State<AccountsScreen> with SakuLoader<AccountsScreen, List<AccountItem>> {
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() => _error = null);
-    try {
-      final data = await fetchAccounts();
-      if (!mounted) return;
-      setState(() => _data = data);
-    } on UnauthorizedException {
-      if (mounted) returnToLogin(context);
-    } catch (e) {
-      if (mounted) setState(() => _error = e);
-    }
-  }
+  Future<List<AccountItem>> fetch() => fetchAccounts();
 
   void _formSheet([AccountItem? existing]) {
     final name = TextEditingController(text: existing?.name ?? '');
@@ -90,7 +69,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   ),
                   success: 'Rekening disimpan.',
                 );
-                if (ok) _load();
+                if (ok) reload();
               },
             ),
             if (existing != null) ...[
@@ -110,7 +89,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
                   if (!yes || !mounted) return;
                   nav.pop();
                   final ok = await sakuRun(this.context, () => deleteAccount(existing.id), success: 'Rekening dihapus.');
-                  if (ok) _load();
+                  if (ok) reload();
                 },
               ),
             ],
@@ -122,7 +101,7 @@ class _AccountsScreenState extends State<AccountsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final data = _data;
+    final data = loaded;
     final total = data?.fold<int>(0, (s, a) => s + a.balance);
     return Scaffold(
       backgroundColor: kBg,
@@ -146,13 +125,13 @@ class _AccountsScreenState extends State<AccountsScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: const Color(0x26FFFFFF),
+                      color: kGlass,
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Total saldo', style: TextStyle(fontSize: 12, color: Color(0xFFD5F3E6))),
+                        const Text('Total saldo', style: TextStyle(fontSize: 12, color: kOnHero)),
                         const SizedBox(height: 2),
                         FittedBox(
                           fit: BoxFit.scaleDown,
@@ -174,14 +153,14 @@ class _AccountsScreenState extends State<AccountsScreen> {
 
   Widget _content(List<AccountItem>? data) {
     if (data == null) {
-      if (_error != null) return sakuError(_error!, _load);
+      if (loadError != null) return sakuError(loadError!, reload);
       return const Center(child: CircularProgressIndicator());
     }
     if (data.isEmpty) {
       return const SakuEmpty('Belum ada rekening. Tekan tombol Tambah untuk membuatnya.', icon: Icons.account_balance_outlined);
     }
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: reload,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),

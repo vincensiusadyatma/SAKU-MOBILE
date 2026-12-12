@@ -5,6 +5,7 @@ import '../models/transactions.dart';
 import '../services/auth_service.dart';
 import '../services/transactions_api.dart';
 import '../theme.dart';
+import '../widgets/saku_ui.dart';
 import 'login_screen.dart';
 import 'transaction_form_screen.dart';
 
@@ -114,9 +115,9 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
   }
 
   Future<void> _openForm([TransactionItem? existing]) async {
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute<bool>(builder: (_) => TransactionFormScreen(existing: existing)),
-    );
+    final saved = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute<bool>(builder: (_) => TransactionFormScreen(existing: existing)));
     if (saved == true && mounted) _load();
   }
 
@@ -160,18 +161,14 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
       ),
       body: RefreshIndicator(
         onRefresh: _load,
-        child: ListView(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 96),
-          children: [
-            _hero(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [_filters(), ..._list()],
-              ),
+          slivers: [
+            SliverToBoxAdapter(child: _hero()),
+            SliverToBoxAdapter(
+              child: Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: _filters()),
             ),
+            SliverPadding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 96), sliver: _listSliver()),
           ],
         ),
       ),
@@ -180,53 +177,33 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
   Widget _hero() {
     final net = _income - _expense;
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [kPrimary, kPrimaryDark], begin: Alignment.topLeft, end: Alignment.bottomRight),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (Navigator.canPop(context))
-                IconButton(
-                  tooltip: 'Kembali',
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              if (Navigator.canPop(context)) const SizedBox(width: 12),
-              const Text(
-                'Transaksi',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white),
+    return SakuHeader(
+      title: 'Transaksi',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Selisih', style: TextStyle(fontSize: 12, color: kOnHero)),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                '${net < 0 ? '−' : ''}${rupiah(net.abs())}',
+                style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white),
               ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          const Text('Selisih', style: TextStyle(fontSize: 12, color: Color(0xFFD5F3E6))),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              '${net < 0 ? '−' : ''}${rupiah(net.abs())}',
-              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: Colors.white),
             ),
-          ),
-          const SizedBox(height: 18),
-          Row(
-            children: [
-              _flowPill(icon: Icons.south_west, label: 'Pemasukan', value: _income),
-              const SizedBox(width: 12),
-              _flowPill(icon: Icons.north_east, label: 'Pengeluaran', value: _expense),
-            ],
-          ),
-        ],
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                _flowPill(icon: Icons.south_west, label: 'Pemasukan', value: _income),
+                const SizedBox(width: 12),
+                _flowPill(icon: Icons.north_east, label: 'Pengeluaran', value: _expense),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -235,7 +212,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: const Color(0x26FFFFFF), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: kGlass, borderRadius: BorderRadius.circular(16)),
         child: Row(
           children: [
             Container(
@@ -249,7 +226,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: const TextStyle(fontSize: 12, color: Color(0xFFD5F3E6))),
+                  Text(label, style: const TextStyle(fontSize: 12, color: kOnHero)),
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
@@ -369,17 +346,28 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
     return shortDate(d);
   }
 
-  List<Widget> _list() {
+  Widget _sliverBox(Widget child) => SliverToBoxAdapter(child: child);
+
+  Widget _listSliver() {
     if (_loading) {
-      return const [Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))];
+      return _sliverBox(
+        const Padding(
+          padding: EdgeInsets.all(32),
+          child: Center(child: CircularProgressIndicator()),
+        ),
+      );
     }
     if (_error != null) {
-      return [
+      return _sliverBox(
         Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             children: [
-              Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: kExpense)),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: kExpense),
+              ),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: _load,
@@ -389,10 +377,10 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             ],
           ),
         ),
-      ];
+      );
     }
     if (_items.isEmpty) {
-      return [
+      return _sliverBox(
         Padding(
           padding: const EdgeInsets.all(32),
           child: Text(
@@ -403,57 +391,83 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
             style: const TextStyle(color: kMuted),
           ),
         ),
-      ];
+      );
     }
 
-    // Kelompokkan per tanggal, urutan dari server dipertahankan.
-    final groups = <DateTime, List<TransactionItem>>{};
-    for (final t in _items) {
+    // Urutan dari server dipertahankan; tiap tanggal diawali satu baris judul.
+    final entries = <_Entry>[];
+    DateTime? current;
+    for (var i = 0; i < _items.length; i++) {
+      final t = _items[i];
       final day = DateTime(t.date.year, t.date.month, t.date.day);
-      groups.putIfAbsent(day, () => []).add(t);
+      final first = day != current;
+      if (first) entries.add(_Entry.header(day));
+      current = day;
+      final next = i + 1 < _items.length ? _items[i + 1].date : null;
+      final last = next == null || DateTime(next.year, next.month, next.day) != day;
+      entries.add(_Entry(t, first: first, last: last));
     }
 
-    return [
-      Padding(
-        padding: const EdgeInsets.only(left: 4, top: 12),
-        child: Text('$_total transaksi', style: const TextStyle(fontSize: 12, color: kMuted)),
-      ),
-      for (final g in groups.entries) ...[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
-          child: Text(
-            _dayLabel(g.key),
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: kText),
-          ),
-        ),
-        Container(
+    // Indeks 0 = jumlah transaksi, terakhir = tombol muat lagi.
+    return SliverList.builder(
+      itemCount: entries.length + 2,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.only(left: 4, top: 12),
+            child: Text('$_total transaksi', style: const TextStyle(fontSize: 12, color: kMuted)),
+          );
+        }
+        if (index == entries.length + 1) {
+          if (_page >= _pages) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Center(
+              child: _loadingMore
+                  ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator())
+                  : TextButton(onPressed: () => _load(more: true), child: const Text('Muat lebih banyak')),
+            ),
+          );
+        }
+        final e = entries[index - 1];
+        final item = e.item;
+        if (item == null) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+            child: Text(
+              _dayLabel(e.day!),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: kText),
+            ),
+          );
+        }
+        return Material(
+          color: Colors.white,
           clipBehavior: Clip.antiAlias,
-          decoration: kCard,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(e.first ? 16 : 0),
+            bottom: Radius.circular(e.last ? 16 : 0),
+          ),
           child: Column(
             children: [
-              for (var i = 0; i < g.value.length; i++) ...[
-                if (i > 0) const Divider(height: 1, indent: 66, color: Color(0xFFEEF2F0)),
-                _TransactionRow(
-                  item: g.value[i],
-                  onTap: () => _openForm(g.value[i]),
-                  onDelete: () => _delete(g.value[i]),
-                ),
-              ],
+              if (!e.first) const Divider(height: 1, indent: 66, color: kDivider),
+              _TransactionRow(item: item, onTap: () => _openForm(item), onDelete: () => _delete(item)),
             ],
           ),
-        ),
-      ],
-      if (_page < _pages)
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Center(
-            child: _loadingMore
-                ? const Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator())
-                : TextButton(onPressed: () => _load(more: true), child: const Text('Muat lebih banyak')),
-          ),
-        ),
-    ];
+        );
+      },
+    );
   }
+}
+
+/// Satu baris daftar: judul tanggal ([item] null) atau transaksi.
+class _Entry {
+  const _Entry(TransactionItem this.item, {required this.first, required this.last}) : day = null;
+  const _Entry.header(DateTime this.day) : item = null, first = false, last = false;
+
+  final DateTime? day;
+  final TransactionItem? item;
+  final bool first;
+  final bool last;
 }
 
 class _TransactionRow extends StatelessWidget {
@@ -467,7 +481,7 @@ class _TransactionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final (sign, tone, icon, bubble) = switch (item.kind) {
       TxKind.income => ('+', kPrimary, Icons.south_west, kMint),
-      TxKind.expense => ('−', kExpense, Icons.north_east, const Color(0xFFFFF5F4)),
+      TxKind.expense => ('−', kExpense, Icons.north_east, kExpenseBg),
       TxKind.transfer => ('', kText, Icons.swap_horiz, kBg),
     };
     final account = item.kind == TxKind.transfer ? '${item.accountName} → ${item.toAccountName}' : item.accountName;

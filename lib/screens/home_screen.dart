@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../models/finance.dart';
 import '../services/auth_service.dart';
 import '../services/dashboard_repository.dart';
 import '../theme.dart';
+import '../widgets/saku_ui.dart';
 import 'accounts_screen.dart';
 import 'bills_screen.dart';
 import 'budget_screen.dart';
@@ -112,7 +114,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: kExpense)),
+                      Text(
+                        _error!,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: kExpense),
+                      ),
                       const SizedBox(height: 16),
                       FilledButton(
                         onPressed: _load,
@@ -137,13 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.only(bottom: 96),
         child: Stack(
           children: [
-            const Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 200,
-              child: ColoredBox(color: kPrimary),
-            ),
+            const Positioned(top: 0, left: 0, right: 0, height: 200, child: ColoredBox(color: kPrimary)),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -179,9 +179,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: data.spending.isEmpty
                       ? const _Empty('Belum ada pengeluaran bulan ini.')
                       : Column(
-                          children: [
-                            for (final c in data.spending) _CategoryRow(spend: c, total: data.expense),
-                          ],
+                          children: [for (final c in data.spending) _CategoryRow(spend: c, total: data.expense)],
                         ),
                 ),
                 _Section(
@@ -189,7 +187,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   subtitle: _hideBalance ? 'Rp ••••••••' : rupiah(data.totalBalance),
                   child: data.accounts.isEmpty
                       ? const _Empty('Belum ada rekening.')
-                      : Column(children: [for (final a in data.accounts) _AccountTile(account: a, hidden: _hideBalance)]),
+                      : Column(
+                          children: [for (final a in data.accounts) _AccountTile(account: a, hidden: _hideBalance)],
+                        ),
                 ),
                 _Section(
                   title: 'Catatan',
@@ -204,9 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: data.unpaidBills.isEmpty
                       ? const _Empty('Tidak ada tagihan yang belum lunas.')
                       : Column(
-                          children: [
-                            for (final b in data.unpaidBills.take(3)) _BillTile(bill: b, today: today),
-                          ],
+                          children: [for (final b in data.unpaidBills.take(3)) _BillTile(bill: b, today: today)],
                         ),
                 ),
                 _Section(
@@ -231,30 +229,33 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
-        child: Row(
-          children: [
-            SvgPicture.asset('assets/images/pocket_art.svg', height: 30),
-            const SizedBox(width: 8),
-            const Text(
-              'Saku',
-              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
-            ),
-            const Spacer(),
-            IconButton(
-              tooltip: 'Pengaturan',
-              icon: const Icon(Icons.settings_outlined, color: Colors.white),
-              onPressed: () => onAction('Pengaturan'),
-            ),
-            IconButton(
-              tooltip: 'Keluar',
-              icon: const Icon(Icons.logout, color: Colors.white),
-              onPressed: () => onAction('Keluar'),
-            ),
-          ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: kLightStatusBar,
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 8, 0),
+          child: Row(
+            children: [
+              SvgPicture.asset('assets/images/pocket_art.svg', height: 30),
+              const SizedBox(width: 8),
+              const Text(
+                'Saku',
+                style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Pengaturan',
+                icon: const Icon(Icons.settings_outlined, color: Colors.white),
+                onPressed: () => onAction('Pengaturan'),
+              ),
+              IconButton(
+                tooltip: 'Keluar',
+                icon: const Icon(Icons.logout, color: Colors.white),
+                onPressed: () => onAction('Keluar'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -317,10 +318,7 @@ class _BalanceCard extends StatelessWidget {
               IconButton(
                 tooltip: hidden ? 'Tampilkan saldo' : 'Sembunyikan saldo',
                 onPressed: onToggle,
-                icon: Icon(
-                  hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                  color: kMuted,
-                ),
+                icon: Icon(hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: kMuted),
               ),
             ],
           ),
@@ -338,18 +336,13 @@ class _BalanceCard extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              _SummaryTile(
-                label: 'Pemasukan bulan ini',
-                value: rupiah(income),
-                color: kPrimary,
-                background: kMint,
-              ),
+              _SummaryTile(label: 'Pemasukan bulan ini', value: rupiah(income), color: kPrimary, background: kMint),
               const SizedBox(width: 8),
               _SummaryTile(
                 label: 'Pengeluaran bulan ini',
                 value: rupiah(expense),
                 color: kExpense,
-                background: const Color(0xFFFFF5F4),
+                background: kExpenseBg,
               ),
             ],
           ),
@@ -444,7 +437,7 @@ class _Banner extends StatelessWidget {
               children: [
                 const Text(
                   'Catatan bulan ini',
-                  style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(message, style: const TextStyle(color: Colors.white70, fontSize: 12)),
@@ -532,7 +525,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
           if (subtitle.isNotEmpty) Text(subtitle, style: const TextStyle(fontSize: 12, color: kMuted)),
           const SizedBox(height: 12),
           child,
@@ -622,11 +615,7 @@ class _AccountTile extends StatelessWidget {
           ),
           Text(
             hidden ? 'Rp ••••••••' : rupiah(account.balance),
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: account.balance < 0 ? kExpense : kText,
-            ),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: account.balance < 0 ? kExpense : kText),
           ),
         ],
       ),
@@ -653,7 +642,9 @@ class _NoteTile extends StatelessWidget {
             decoration: const BoxDecoration(color: Color(0xFFE0A526), shape: BoxShape.circle),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 13, color: Color(0xFF334155)))),
+          Expanded(
+            child: Text(text, style: const TextStyle(fontSize: 13, color: Color(0xFF334155))),
+          ),
         ],
       ),
     );
@@ -669,7 +660,11 @@ class _BillTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final days = bill.dueDate.difference(today).inDays;
-    final when = days < 0 ? 'Lewat ${-days} hari' : days == 0 ? 'Hari ini' : '$days hari lagi';
+    final when = days < 0
+        ? 'Lewat ${-days} hari'
+        : days == 0
+        ? 'Hari ini'
+        : '$days hari lagi';
     final tone = days < 0 ? kExpense : (days <= 5 ? _warn : kMuted);
 
     return Container(
@@ -683,10 +678,7 @@ class _BillTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(bill.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                Text(
-                  'Jatuh tempo ${shortDate(bill.dueDate)}',
-                  style: const TextStyle(fontSize: 12, color: kMuted),
-                ),
+                Text('Jatuh tempo ${shortDate(bill.dueDate)}', style: const TextStyle(fontSize: 12, color: kMuted)),
               ],
             ),
           ),
@@ -694,7 +686,10 @@ class _BillTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(rupiah(bill.amount), style: const TextStyle(fontWeight: FontWeight.w600)),
-              Text(when, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: tone)),
+              Text(
+                when,
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: tone),
+              ),
             ],
           ),
         ],
@@ -725,10 +720,7 @@ class _TxTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(tx.title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                Text(
-                  '$label · ${shortDate(tx.date)}',
-                  style: const TextStyle(fontSize: 12, color: kMuted),
-                ),
+                Text('$label · ${shortDate(tx.date)}', style: const TextStyle(fontSize: 12, color: kMuted)),
               ],
             ),
           ),
@@ -754,6 +746,7 @@ class _BottomBar extends StatelessWidget {
       shape: const CircularNotchedRectangle(),
       notchMargin: 8,
       height: 64,
+      padding: EdgeInsets.zero,
       child: Row(
         children: [
           _NavItem(icon: Icons.home_filled, label: 'Beranda', selected: true, onTap: () {}),
@@ -787,11 +780,7 @@ class _NavItem extends StatelessWidget {
             Icon(icon, color: color),
             Text(
               label,
-              style: TextStyle(
-                fontSize: 12,
-                color: color,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              ),
+              style: TextStyle(fontSize: 12, color: color, fontWeight: selected ? FontWeight.w700 : FontWeight.w500),
             ),
           ],
         ),

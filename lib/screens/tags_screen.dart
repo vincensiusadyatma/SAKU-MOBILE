@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/planning.dart';
-import '../services/auth_service.dart';
 import '../services/planning_api.dart';
 import '../theme.dart';
 import '../widgets/saku_ui.dart';
-import 'login_screen.dart';
 
 class TagsScreen extends StatefulWidget {
   const TagsScreen({super.key});
@@ -14,28 +12,9 @@ class TagsScreen extends StatefulWidget {
   State<TagsScreen> createState() => _TagsScreenState();
 }
 
-class _TagsScreenState extends State<TagsScreen> {
-  List<TagItem>? _data;
-  Object? _error;
-
+class _TagsScreenState extends State<TagsScreen> with SakuLoader<TagsScreen, List<TagItem>> {
   @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() => _error = null);
-    try {
-      final data = await fetchTags();
-      if (!mounted) return;
-      setState(() => _data = data);
-    } on UnauthorizedException {
-      if (mounted) returnToLogin(context);
-    } catch (e) {
-      if (mounted) setState(() => _error = e);
-    }
-  }
+  Future<List<TagItem>> fetch() => fetchTags();
 
   void _sheet(TagItem tag) {
     final name = TextEditingController(text: tag.name);
@@ -66,7 +45,7 @@ class _TagsScreenState extends State<TagsScreen> {
               }
               Navigator.pop(sheet);
               final ok = await sakuRun(context, () => renameTag(tag.id, value), success: 'Tag diubah.');
-              if (ok) _load();
+              if (ok) reload();
             },
           ),
           const SizedBox(height: 8),
@@ -86,7 +65,7 @@ class _TagsScreenState extends State<TagsScreen> {
               if (!yes || !mounted) return;
               nav.pop();
               final ok = await sakuRun(context, () => deleteTag(tag.id), success: 'Tag dihapus.');
-              if (ok) _load();
+              if (ok) reload();
             },
           ),
         ],
@@ -96,7 +75,7 @@ class _TagsScreenState extends State<TagsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final data = _data;
+    final data = loaded;
     return Scaffold(
       backgroundColor: kBg,
       body: Column(
@@ -113,7 +92,7 @@ class _TagsScreenState extends State<TagsScreen> {
 
   Widget _content(List<TagItem>? data) {
     if (data == null) {
-      if (_error != null) return sakuError(_error!, _load);
+      if (loadError != null) return sakuError(loadError!, reload);
       return const Center(child: CircularProgressIndicator());
     }
     if (data.isEmpty) {
@@ -121,7 +100,7 @@ class _TagsScreenState extends State<TagsScreen> {
     }
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: reload,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),

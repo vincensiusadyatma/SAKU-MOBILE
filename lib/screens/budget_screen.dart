@@ -422,7 +422,7 @@ class _Figure extends StatelessWidget {
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(value, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: tone)),
+          child: Text(value, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: tone)),
         ),
       ],
     );
@@ -482,7 +482,7 @@ class _BudgetCard extends StatelessWidget {
                       item.categoryName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                     ),
                   ),
                   Container(

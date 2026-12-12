@@ -332,11 +332,11 @@ class _Totals extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(color: const Color(0x26FFFFFF), borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: kGlass, borderRadius: BorderRadius.circular(18)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Total belum lunas', style: TextStyle(fontSize: 12, color: Color(0xFFD5F3E6))),
+          const Text('Total belum lunas', style: TextStyle(fontSize: 12, color: kOnHero)),
           const SizedBox(height: 2),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -350,7 +350,7 @@ class _Totals extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               'Berikutnya: ${next.title}, ${_when(daysUntil(next.dueDate))}',
-              style: const TextStyle(fontSize: 12, color: Color(0xFFD5F3E6)),
+              style: const TextStyle(fontSize: 12, color: kOnHero),
             ),
           ],
         ],

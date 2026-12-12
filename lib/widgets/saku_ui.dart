@@ -6,6 +6,13 @@ import '../screens/login_screen.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
 
+/// Ikon status bar terang untuk layar yang atasnya header hijau.
+const kLightStatusBar = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.light,
+  statusBarBrightness: Brightness.dark,
+);
+
 const kHeroGradient = LinearGradient(
   colors: [kPrimary, kPrimaryDark],
   begin: Alignment.topLeft,
@@ -24,45 +31,47 @@ class SakuHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final canPop = Navigator.canPop(context);
-    return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        gradient: kHeroGradient,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
-      ),
-      padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 8, 12, 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              if (canPop)
-                IconButton(
-                  tooltip: 'Kembali',
-                  icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => Navigator.pop(context),
-                ),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(left: canPop ? 0 : 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white),
-                      ),
-                      if (subtitle != null)
-                        Text(subtitle!, style: const TextStyle(fontSize: 13, color: Color(0xFFD5F3E6))),
-                    ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: kLightStatusBar,
+      child: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: kHeroGradient,
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        ),
+        padding: EdgeInsets.fromLTRB(12, MediaQuery.paddingOf(context).top + 8, 12, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                if (canPop)
+                  IconButton(
+                    tooltip: 'Kembali',
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(left: canPop ? 0 : 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white),
+                        ),
+                        if (subtitle != null) Text(subtitle!, style: const TextStyle(fontSize: 13, color: kOnHero)),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              if (trailing != null) trailing!,
-            ],
-          ),
-          if (child != null) ...[const SizedBox(height: 12), child!],
-        ],
+                if (trailing != null) trailing!,
+              ],
+            ),
+            if (child != null) ...[const SizedBox(height: 12), child!],
+          ],
+        ),
       ),
     );
   }
@@ -82,7 +91,7 @@ class SakuGroup extends StatelessWidget {
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, indent: 66, color: Color(0xFFEEF2F0)),
+            if (i > 0) const Divider(height: 1, indent: 66, color: kDivider),
             children[i],
           ],
         ],
@@ -122,10 +131,7 @@ class SakuMenuTile extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(
-                color: danger ? const Color(0xFFFFF5F4) : kMint,
-                borderRadius: BorderRadius.circular(12),
-              ),
+              decoration: BoxDecoration(color: danger ? kExpenseBg : kMint, borderRadius: BorderRadius.circular(12)),
               child: Icon(icon, size: 20, color: tone),
             ),
             const SizedBox(width: 12),
@@ -162,7 +168,7 @@ Future<T?> showSakuSheet<T>(BuildContext context, WidgetBuilder builder) {
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + MediaQuery.paddingOf(sheetContext).bottom),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -203,23 +209,23 @@ class SakuButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         onPressed: onPressed,
-        child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        child: Text(label, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
       ),
     );
   }
 }
 
 InputDecoration sakuInput(String label, {String? prefixText}) => InputDecoration(
-      labelText: label,
-      prefixText: prefixText,
-      filled: true,
-      fillColor: kBg,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: kPrimary, width: 1.5),
-      ),
-    );
+  labelText: label,
+  prefixText: prefixText,
+  filled: true,
+  fillColor: kBg,
+  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+  focusedBorder: OutlineInputBorder(
+    borderRadius: BorderRadius.circular(14),
+    borderSide: const BorderSide(color: kPrimary, width: 1.5),
+  ),
+);
 
 /// Angka rupiah tanpa "Rp ": 1234000 → "1.234.000".
 String digitsOf(int value) => rupiah(value).substring(3);
@@ -236,16 +242,19 @@ class RupiahInputFormatter extends TextInputFormatter {
     if (digits.isEmpty) return const TextEditingValue();
     if (digits.length > 10) return oldValue; // batas kolom database
     final text = digitsOf(int.parse(digits));
-    return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+    return TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
   }
 }
 
 Widget sakuAmountField(TextEditingController controller, {String label = 'Jumlah'}) => TextField(
-      controller: controller,
-      keyboardType: TextInputType.number,
-      inputFormatters: const [RupiahInputFormatter()],
-      decoration: sakuInput(label, prefixText: 'Rp '),
-    );
+  controller: controller,
+  keyboardType: TextInputType.number,
+  inputFormatters: const [RupiahInputFormatter()],
+  decoration: sakuInput(label, prefixText: 'Rp '),
+);
 
 class SakuDateField extends StatelessWidget {
   const SakuDateField({super.key, required this.label, required this.value, required this.onChanged});
@@ -277,7 +286,7 @@ class SakuDateField extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: const TextStyle(fontSize: 12, color: kMuted)),
-                  Text(shortDate(value), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                  Text(shortDate(value), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
@@ -347,7 +356,11 @@ class SakuEmpty extends StatelessWidget {
         children: [
           Icon(icon, size: 44, color: kMuted),
           const SizedBox(height: 12),
-          Text(text, textAlign: TextAlign.center, style: const TextStyle(color: kMuted)),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: kMuted),
+          ),
         ],
       ),
     );
@@ -385,7 +398,11 @@ Widget sakuError(Object error, VoidCallback retry) {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(sakuMessage(error), textAlign: TextAlign.center, style: const TextStyle(color: kExpense)),
+          Text(
+            sakuMessage(error),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: kExpense),
+          ),
           const SizedBox(height: 12),
           FilledButton(
             onPressed: retry,
@@ -399,7 +416,12 @@ Widget sakuError(Object error, VoidCallback retry) {
 }
 
 /// Dialog konfirmasi. True bila pengguna menekan tombol aksi.
-Future<bool> sakuConfirm(BuildContext context, {required String title, required String message, required String action}) async {
+Future<bool> sakuConfirm(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String action,
+}) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
@@ -420,4 +442,31 @@ Future<bool> sakuConfirm(BuildContext context, {required String title, required 
 
 void sakuOpen(BuildContext context, Widget screen) {
   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+}
+
+/// Muat satu daftar dari API saat layar dibuka: isi [loaded] atau [loadError]. Sesi habis kembali ke login.
+/// Layar menyediakan [fetch] dan boleh memanggil [reload] (tarik untuk muat ulang, coba lagi).
+mixin SakuLoader<W extends StatefulWidget, T> on State<W> {
+  T? loaded;
+  Object? loadError;
+
+  Future<T> fetch();
+
+  @override
+  void initState() {
+    super.initState();
+    reload();
+  }
+
+  Future<void> reload() async {
+    setState(() => loadError = null);
+    try {
+      final data = await fetch();
+      if (mounted) setState(() => loaded = data);
+    } on UnauthorizedException {
+      if (mounted) returnToLogin(context);
+    } catch (e) {
+      if (mounted) setState(() => loadError = e);
+    }
+  }
 }
